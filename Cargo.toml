@@ -26,10 +26,10 @@ minifb = "0.28.0"
 # Play audio through speakers.
 rodio = { version = "0.21.1", features = ["playback"] }
 
-# [patch.crates-io]
+[patch.crates-io]
 # firefly-audio = { path = "../firefly-audio" }
-# firefly-runtime = { path = "../firefly-runtime" }
-# firefly-hal = { path = "../firefly-hal" }
+firefly-runtime = { path = "../firefly-runtime" }
+firefly-hal = { path = "../firefly-hal" }
 
 # Required to be able to run dev builds without wasmi segfaulting.
 [profile.dev]
