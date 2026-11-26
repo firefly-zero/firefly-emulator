@@ -2,7 +2,8 @@ use embedded_graphics::draw_target::DrawTarget;
 use embedded_graphics::pixelcolor::Rgb888;
 use embedded_graphics::prelude::*;
 use firefly_runtime::{FireflyDisplay, FrameBuffer};
-use std::convert::Infallible;
+use pixels::Pixels;
+use std::{convert::Infallible, mem::transmute};
 
 #[expect(clippy::cast_possible_truncation)]
 const WIDTH: u8 = firefly_runtime::WIDTH as u8;
@@ -26,13 +27,13 @@ impl Display {
         }
     }
 
-    pub fn update(&mut self, window: &mut minifb::Window) -> Result<(), minifb::Error> {
+    pub fn draw(&mut self, target: &mut [u8]) {
         if self.dirty {
             self.dirty = false;
-            window.update_with_buffer(&self.buffer[..], WIDTH as _, HEIGHT as _)
-        } else {
-            window.update();
-            Ok(())
+            for (i, px) in self.buffer.iter().enumerate() {
+                let px: [u8; 4] = px.to_be_bytes();
+                target[i * 4..i * 4 + 4].copy_from_slice(&px);
+            }
         }
     }
 

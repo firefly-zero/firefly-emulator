@@ -1,4 +1,3 @@
-use crate::error::Error;
 use clap::Parser;
 use std::net::IpAddr;
 use std::path::PathBuf;
@@ -56,30 +55,4 @@ pub struct CliArgs {
     /// Don't play any audio.
     #[arg(long, default_value_t = false)]
     pub mute: bool,
-}
-
-impl CliArgs {
-    pub(crate) fn options(&self) -> Result<minifb::WindowOptions, Error> {
-        let scale = if self.scale == 4 && self.fullscreen {
-            minifb::Scale::FitScreen
-        } else {
-            match self.scale {
-                1 => minifb::Scale::X1,
-                2 => minifb::Scale::X2,
-                4 => minifb::Scale::X4,
-                8 => minifb::Scale::X8,
-                16 => minifb::Scale::X16,
-                32 => minifb::Scale::X32,
-                _ => return Err("invalid scale".into()),
-            }
-        };
-        let opts = minifb::WindowOptions {
-            borderless: self.fullscreen,
-            scale,
-            scale_mode: minifb::ScaleMode::AspectRatioStretch,
-            resize: true,
-            ..Default::default()
-        };
-        Ok(opts)
-    }
 }

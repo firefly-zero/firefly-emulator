@@ -5,8 +5,14 @@ use directories::ProjectDirs;
 use embedded_graphics::pixelcolor::Rgb888;
 use firefly_hal::{DeviceConfig, DeviceImpl, InputState, Pad};
 use firefly_runtime::*;
-use minifb::Key;
+use pixels::{Pixels, SurfaceTexture};
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
+use winit::dpi::LogicalSize;
+use winit::event_loop::EventLoop;
+use winit::platform::pump_events::EventLoopExtPumpEvents;
+use winit::window::{Window, WindowAttributes};
 
 type Config<'a> = RuntimeConfig<'a, Display, Rgb888>;
 
@@ -39,8 +45,31 @@ pub fn run_emulator(args: &CliArgs) -> Result<(), Error> {
         spawn_audio_thread(args);
     }
 
-    let opts = args.options()?;
-    let mut window = minifb::Window::new("Firefly emulator", WIDTH, HEIGHT, opts)?;
+    // let mut window = minifb::Window::new("Firefly emulator", WIDTH, HEIGHT, opts)?;
+
+    let event_loop = EventLoop::new().unwrap();
+    let mut window = {
+        let size = LogicalSize::new(WIDTH as f64, HEIGHT as f64);
+        let scaled_size = LogicalSize::new(
+            WIDTH as f64 * args.scale as f64,
+            HEIGHT as f64 * args.scale as f64,
+        );
+        let window_attributes = WindowAttributes::default()
+            .with_title("Firefly Zero")
+            .with_inner_size(scaled_size)
+            .with_min_inner_size(size);
+        let window = event_loop.create_window(window_attributes).unwrap();
+        Arc::new(window)
+    };
+
+    let mut pixels = {
+        let window_size = window.inner_size();
+        let surface_texture =
+            SurfaceTexture::new(window_size.width, window_size.height, Arc::clone(&window));
+        Pixels::new(WIDTH as u32, HEIGHT as u32, surface_texture)?
+    };
+    pixels.set_scaling_mode(pixels::ScalingMode::Fill);
+
     let next = match &args.id {
         Some(full_id) => NextApp::ID(FullID::try_from(full_id.as_str())?),
         None => NextApp::Launcher,
@@ -60,8 +89,10 @@ pub fn run_emulator(args: &CliArgs) -> Result<(), Error> {
         main_partition: 0,
         io_partition: 0,
     });
+    event_loop.pump_app_events(timeout, app);
+    // event_loop.run_app(app);
     loop {
-        config = match run_app(&mut window, config, !args.no_keyboard)? {
+        config = match run_app(&mut window, &mut pixels, config, !args.no_keyboard)? {
             Some(config) => config,
             None => break,
         };
@@ -70,7 +101,8 @@ pub fn run_emulator(args: &CliArgs) -> Result<(), Error> {
 }
 
 fn run_app<'a>(
-    window: &mut minifb::Window,
+    window: &mut Arc<Window>,
+    pixels: &mut Pixels,
     mut config: Config<'a>,
     keyboard: bool,
 ) -> Result<Option<Config<'a>>, Error> {
@@ -87,8 +119,11 @@ fn run_app<'a>(
     let mut runtime = Runtime::new(config)?;
     runtime.start()?;
     loop {
+        std::thread::sleep(Duration::from_millis(10));
         let exit = runtime.update()?;
-        runtime.display_mut().update(window)?;
+        runtime.display_mut().draw(pixels.frame_mut());
+
+        window.request_redraw();
         // Exit requested. Finalize runtime and get ownership of the device back.
         if exit {
             let config = runtime.finalize()?;
@@ -98,24 +133,24 @@ fn run_app<'a>(
             }
             return Ok(Some(config));
         }
-        if !window.is_open() {
-            let config = runtime.finalize()?;
-            config.finalize();
-            return Ok(None);
-        }
+        // if !window.is_open() {
+        //     let config = runtime.finalize()?;
+        //     config.finalize();
+        //     return Ok(None);
+        // }
         if keyboard {
-            if window.is_key_down(Key::Escape) {
-                let config = runtime.finalize()?;
-                config.finalize();
-                return Ok(None);
-            }
+            // if window.is_key_down(Key::Escape) {
+            //     let config = runtime.finalize()?;
+            //     config.finalize();
+            //     return Ok(None);
+            // }
             let input = read_keys(window);
             runtime.device_mut().update_input(input);
         }
     }
 }
 
-fn read_keys(win: &minifb::Window) -> InputState {
+fn read_keys(win: &Window) -> InputState {
     let mut s = false;
     let mut e = false;
     let mut w = false;
@@ -128,22 +163,22 @@ fn read_keys(win: &minifb::Window) -> InputState {
     let mut d = false;
     let mut shift = false;
 
-    for key in win.get_keys() {
-        use Key::*;
-        match key {
-            Z | Space => s = true,
-            X | E | F | Enter => e = true,
-            A | W | B | Backspace => w = true,
-            S | N | Y => n = true,
-            Tab | M => menu = true,
-            Left | Key4 => l = true,
-            Right | Key6 => r = true,
-            Up | Key8 => u = true,
-            Down | Key2 => d = true,
-            LeftShift | RightShift => shift = true,
-            _ => {}
-        }
-    }
+    // for key in win.get_keys() {
+    //     use Key::*;
+    //     match key {
+    //         Z | Space => s = true,
+    //         X | E | F | Enter => e = true,
+    //         A | W | B | Backspace => w = true,
+    //         S | N | Y => n = true,
+    //         Tab | M => menu = true,
+    //         Left | Key4 => l = true,
+    //         Right | Key6 => r = true,
+    //         Up | Key8 => u = true,
+    //         Down | Key2 => d = true,
+    //         LeftShift | RightShift => shift = true,
+    //         _ => {}
+    //     }
+    // }
 
     let buttons =
         u8::from(s) | u8::from(e) << 1 | u8::from(w) << 2 | u8::from(n) << 3 | u8::from(menu) << 4;

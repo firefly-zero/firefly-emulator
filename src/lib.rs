@@ -1,4 +1,4 @@
-#![deny(clippy::pedantic)]
+// #![deny(clippy::pedantic)]
 #![allow(
     clippy::wildcard_imports,
     clippy::missing_errors_doc,

@@ -3,8 +3,15 @@ use core::fmt::Display;
 pub enum Error {
     Runtime(firefly_runtime::Error),
     FullID(firefly_runtime::FullIDError),
-    MiniFB(minifb::Error),
+    Pixels(pixels::Error),
+    WinitEL(winit::error::EventLoopError),
     Cli(&'static str),
+}
+
+impl From<winit::error::EventLoopError> for Error {
+    fn from(v: winit::error::EventLoopError) -> Self {
+        Self::WinitEL(v)
+    }
 }
 
 impl From<firefly_runtime::FullIDError> for Error {
@@ -19,9 +26,9 @@ impl From<firefly_runtime::Error> for Error {
     }
 }
 
-impl From<minifb::Error> for Error {
-    fn from(value: minifb::Error) -> Self {
-        Self::MiniFB(value)
+impl From<pixels::Error> for Error {
+    fn from(value: pixels::Error) -> Self {
+        Self::Pixels(value)
     }
 }
 
@@ -36,7 +43,8 @@ impl Display for Error {
         match self {
             Error::Runtime(err) => write!(f, "runtime error: {err}"),
             Error::FullID(err) => write!(f, "cannot parse ID: {err}"),
-            Error::MiniFB(err) => write!(f, "GUI error: {err}"),
+            Error::Pixels(err) => write!(f, "GUI error: {err}"),
+            Error::WinitEL(err) => write!(f, "event loop error: {err}"),
             Error::Cli(err) => write!(f, "CLI error: {err}"),
         }
     }

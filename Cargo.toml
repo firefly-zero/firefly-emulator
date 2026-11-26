@@ -20,9 +20,8 @@ firefly-runtime = "0.15.0"
 embedded-graphics = "0.8.2"
 # Write wav files.
 hound = "3.5.1"
-# Showing frame buffer on the screen.
-# Don't update: 0.29.0 is vibe-coded.
-minifb = "0.28.0"
+winit = "0.30.13"
+pixels = "0.17.2"
 # Play audio through speakers.
 rodio = { version = "0.21.1", features = ["playback"] }
 
