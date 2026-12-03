@@ -22,7 +22,7 @@ pub fn spawn_audio_thread(args: &CliArgs) {
         None
     };
 
-    let Ok(stream) = rodio::OutputStreamBuilder::open_default_stream() else {
+    let Ok(stream) = rodio::DeviceSinkBuilder::open_default_sink() else {
         eprintln!("WARNING: audio device is not available, sound will be disabled");
         return;
     };
@@ -71,12 +71,12 @@ impl rodio::Source for AudioReader {
         None
     }
 
-    fn channels(&self) -> u16 {
-        2
+    fn channels(&self) -> std::num::NonZero<u16> {
+        unsafe { std::num::NonZero::new_unchecked(2) }
     }
 
-    fn sample_rate(&self) -> u32 {
-        SAMPLE_RATE
+    fn sample_rate(&self) -> std::num::NonZero<u32> {
+        unsafe { std::num::NonZero::new_unchecked(SAMPLE_RATE) }
     }
 
     fn total_duration(&self) -> Option<core::time::Duration> {
