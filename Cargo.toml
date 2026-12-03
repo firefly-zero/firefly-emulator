@@ -15,7 +15,7 @@ directories = "6.0.0"
 # Accessing peripherals.
 firefly-hal = "0.7.0"
 # Running the app.
-firefly-runtime = "0.15.0"
+firefly-runtime = "0.16.0"
 # Drawing custom menus.
 embedded-graphics = "0.8.2"
 # Write wav files.

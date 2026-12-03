@@ -1266,39 +1266,11 @@ dependencies = [
  "clap",
  "directories",
  "embedded-graphics",
- "firefly-hal 0.7.0",
+ "firefly-hal",
  "firefly-runtime",
  "hound",
  "minifb",
  "rodio",
-]
-
-[[package]]
-name = "firefly-hal"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0cbecf866ea2732f5dc17099b6710e1103718c24db91fd2d1881e4e35288645b"
-dependencies = [
- "cobs 0.5.1",
- "critical-section",
- "embedded-hal 1.0.0",
- "embedded-hal-bus",
- "embedded-io 0.6.1",
- "embedded-sdmmc",
- "esp-alloc",
- "esp-bootloader-esp-idf",
- "esp-hal",
- "esp-rom-sys",
- "esp-storage",
- "firefly-types",
- "gilrs",
- "micromath",
- "postcard",
- "rand 0.9.5",
- "rust-embed",
- "vfs 0.12.2",
- "wasm-bindgen",
- "web-sys",
 ]
 
 [[package]]
@@ -1324,22 +1296,22 @@ dependencies = [
  "postcard",
  "rand 0.9.5",
  "rust-embed",
- "vfs 0.13.0",
+ "vfs",
  "wasm-bindgen",
  "web-sys",
 ]
 
 [[package]]
 name = "firefly-runtime"
-version = "0.15.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8fd3a66906ef949e3649b0441de362bdd3f7efad87f1590d15ead55b1a09bfe"
+checksum = "76cc8f3f3ae4afde01d12fe65f1773dfe738f2543b0e03f7d4b8b005a151e647"
 dependencies = [
  "critical-section",
  "embedded-graphics",
  "embedded-io 0.6.1",
  "firefly-audio",
- "firefly-hal 0.6.0",
+ "firefly-hal",
  "firefly-types",
  "heapless 0.9.4",
  "micromath",
@@ -3211,16 +3183,6 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
-name = "vfs"
-version = "0.12.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e723b9e1c02a3cf9f9d0de6a4ddb8cdc1df859078902fe0ae0589d615711ae6"
-dependencies = [
- "filetime",
- "rust-embed",
-]
 
 [[package]]
 name = "vfs"
